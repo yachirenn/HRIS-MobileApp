@@ -1,5 +1,5 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlatList, ImageBackground, NativeModules, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -8,6 +8,7 @@ import { AppStackParams } from '../../navigation/AppStack';
 import { Images } from '../../../assets/assets';
 import axios from 'axios';
 import { formatTime, getDateNumber, getShortDay } from '../../utils/dateFormatter';
+import { useFocusEffect } from "@react-navigation/native";
 
 const { LivenessScanner } = NativeModules;
 
@@ -97,13 +98,11 @@ const AbsenceList = ({ data }: any) => {
 }
 
 export default function AbsenceScreen({ navigation }: Props) {
-
     const [absenceToday, setAbsenceToday] = useState<any>()
     const [absenceHistory, setAbsenceHistory] = useState<any[]>([])
 
     const handleStartScan = async () => {
         try {
-            console.log("Membuka kamera native...");
             const resultPath = await LivenessScanner.startScan();
             navigation.navigate('ConfirmAbsence', {
                 type: 'keluar',
@@ -117,9 +116,11 @@ export default function AbsenceScreen({ navigation }: Props) {
         }
     };
 
-    useEffect(() => {
-        getAbsence()
-    }, [])
+    useFocusEffect(
+        useCallback(() => {
+            getAbsence();
+        }, [])
+    );
 
     const getAbsence = async () => {
         try {
@@ -127,7 +128,7 @@ export default function AbsenceScreen({ navigation }: Props) {
                 'https://staging-satuintegritas.codingcollective.com/api/member/attendance/home',
                 {
                     headers: {
-                        'Authorization': 'Bearer 91|5iYSS94S9ZAB7nw5JiAjpDm7H8Et9nHGRl96XRWN773f9d4f',
+                        'Authorization': 'Bearer 99|F67d6X8J6RpQRP9vZjpF6x0v90mP4xvZdfjBkbq12097bda7',
                         'Accept': 'application/json',
                     },
                 }
@@ -135,7 +136,7 @@ export default function AbsenceScreen({ navigation }: Props) {
             const data = response.data.data
             setAbsenceToday(data.attendance_today)
             setAbsenceHistory(data.history)
-            console.log(data.history)
+            console.log(data)
             return response.data;
 
 
@@ -204,7 +205,7 @@ export default function AbsenceScreen({ navigation }: Props) {
             </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
                 <TouchableOpacity
-                    onPress={() => navigation.navigate('AddTask')}
+                    onPress={() => navigation.navigate('AddTask', { data: "019e31dc-46d1-72f1-b56b-c85cd3d0a065" })}
                     style={{
                         flex: 1,
                         padding: 16,

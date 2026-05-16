@@ -4,11 +4,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Images } from "../../../assets/assets";
 import LinearGradient from "react-native-linear-gradient";
+import { formatTime } from "../../utils/dateFormatter";
 
 type Props = NativeStackScreenProps<AppStackParams, 'SuccessAbsence'>;
 
 export default function SuccessAbsenceScreen({ route, navigation }: Props) {
-    const { type } = route.params;
+    const { type, data } = route.params;
+
+    console.log(data)
     return (
         <SafeAreaView style={styles.container}>
             <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center' }}>
@@ -32,7 +35,7 @@ export default function SuccessAbsenceScreen({ route, navigation }: Props) {
                     {type === 'masuk' ? 'Kehadiran anda telah tercatat pada pukul:' : 'Anda tercatat keluar pada pukul:'}
                 </Text>
                 <Text style={{ fontSize: 15, color: '#156B51', fontWeight: '700' }}>
-                    08:50
+                    {formatTime(type === 'masuk' ? data.check_in : data.check_out)}
                 </Text>
             </View>
             <View style={{ marginTop: 'auto' }}>
@@ -52,7 +55,7 @@ export default function SuccessAbsenceScreen({ route, navigation }: Props) {
 
                 <TouchableOpacity
                     style={{ padding: 14, borderRadius: 10, borderWidth: 1, borderColor: '#0C513C' }}
-                    onPressIn={() => { type === 'masuk' ? '' : navigation.navigate('AddTask') }}    >
+                    onPressIn={() => { type === 'masuk' ? navigation.navigate('AbsenceHistory') : navigation.navigate('AddTask', { data: data }) }}    >
                     <Text style={{ fontSize: 16, color: '#0C513C', fontWeight: '500', textAlign: 'center' }}>
                         {type === 'masuk' ? 'Lihat Riwayat Kehadiran' : 'Kumpulkan Tugas'}
                     </Text>

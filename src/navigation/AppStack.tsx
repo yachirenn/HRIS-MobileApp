@@ -13,8 +13,8 @@ export type AppStackParams = {
   Absence: undefined;
   Checkin: undefined;
   ConfirmAbsence: { type: string, photoPath: string };
-  SuccessAbsence: { type: string };
-  AddTask: undefined;
+  SuccessAbsence: { type: string, data: any };
+  AddTask: { data: any };
   AbsenceHistory: undefined;
 };
 

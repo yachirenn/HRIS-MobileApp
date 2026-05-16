@@ -15,7 +15,7 @@ export default function ConfrimAbsenceScreen({ route, navigation }: Props) {
     const [loading, setLoading] = useState(false)
     const [isFetch, setIsFetch] = useState(false)
     const [currentTime, setCurrentTime] = useState('')
-    const [coordinate, setCoordinate] = useState({
+    const [coordinate, setCoordinate] = useState<any>({
         latitude: 0,
         longitude: 0
     })
@@ -109,7 +109,7 @@ export default function ConfrimAbsenceScreen({ route, navigation }: Props) {
                 'POST',
                 `https://staging-satuintegritas.codingcollective.com/api/member/attendance/${type === 'masuk' ? 'clock-in' : 'clock-out'}`,
                 {
-                    'Authorization': 'Bearer 98|lQ3HBxqIx32JDWa9vpKUQyTFeBYcyIf21Xh6xfuHadd7788d',
+                    'Authorization': 'Bearer 99|F67d6X8J6RpQRP9vZjpF6x0v90mP4xvZdfjBkbq12097bda7',
                     'Content-Type': 'multipart/form-data',
                 },
                 [
@@ -125,15 +125,12 @@ export default function ConfrimAbsenceScreen({ route, navigation }: Props) {
                     { name: 'fake_gps_detected', data: '' }
                 ]
             );
-
-            const jsonResponse = JSON.parse(response.data);
-
             if (response.respInfo.status >= 200 && response.respInfo.status < 300) {
-                console.log('Attendance successful:', jsonResponse);
-                navigation.replace('SuccessAbsence', { type: type });
-                return jsonResponse;
-            } else {
-                Alert.alert('Gagal Absen', jsonResponse.message || 'Validasi server gagal.');
+                const responseData = JSON.parse(response.data)
+                navigation.replace('SuccessAbsence', {
+                    type: type,
+                    data: responseData.data
+                });
             }
         } catch (error) {
             console.error('Attendance failed:', error);
@@ -229,7 +226,7 @@ export default function ConfrimAbsenceScreen({ route, navigation }: Props) {
                 <View style={{
                     marginBottom: 20,
                     paddingHorizontal: 20,
-                    paddingVertical: 10,
+                    paddingVertical: 12,
                     borderWidth: 1,
                     borderColor: '#B7B7B7',
                     borderRadius: 10
@@ -245,17 +242,23 @@ export default function ConfrimAbsenceScreen({ route, navigation }: Props) {
                             asset={require('../../../assets/images/svg/pointer-green.svg')}
                             style={styles.myAuto}
                         />
-                        <Text style={{ fontSize: 16, color: '#000000', fontWeight: '500' }}>
+                        <Text style={{ flex: 1, fontSize: 16, color: '#000000', fontWeight: '500' }}>
                             {!loading && address.name ? address.name : 'Location'}
                         </Text>
                     </View>
-                    <Text style={{ fontSize: 12, color: '#6C7278', lineHeight: 18, minHeight: 40 }}>
-                        {!loading && address.display_name ?
-                            address.display_name :
-                            <View style={{ width: '100%' }}>
-                                <ActivityIndicator style={{ alignSelf: 'center' }} />
-                            </View>}
-                    </Text>
+                    {!loading && address.display_name ? (
+                        <Text
+                            numberOfLines={3}
+                            ellipsizeMode="tail" style={{
+                                fontSize: 12, color: '#6C7278', lineHeight: 18, minHeight: 40
+                            }}>
+                            {address.display_name}
+                        </Text>
+                    ) : (
+                        <View style={{ width: '100%', paddingBottom: 20 }}>
+                            <ActivityIndicator style={{ alignSelf: 'center' }} />
+                        </View>
+                    )}
                 </View>
                 <TouchableOpacity style={{ flex: 1 }}
                     disabled={isFetch}

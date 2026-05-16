@@ -92,7 +92,7 @@ const DetailAbsensiModal = ({ isVisible, onClose, data }: any) => {
                                 )
                             }}
                             contentContainerStyle={{
-                                maxHeight: 20
+                                maxHeight: 100
                             }}
                             ItemSeparatorComponent={() => <View style={{ height: 5 }} />}
                         />

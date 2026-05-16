@@ -2,13 +2,16 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AppStackParams } from "../../navigation/AppStack";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import axios from "axios";
 import LinearGradient from "react-native-linear-gradient";
+import { useFocusEffect } from "@react-navigation/native";
+
 
 type Props = NativeStackScreenProps<AppStackParams, 'AddTask'>;
 
-export default function AddTaskScreen({ navigation }: Props) {
+export default function AddTaskScreen({ route, navigation }: Props) {
+    const { data } = route.params
     const [isFetch, setIsFetch] = useState(false)
     const [tasksCategory, setTaskCategory] = useState<any[]>([])
     const [forms, setForms] = useState([
@@ -70,9 +73,11 @@ export default function AddTaskScreen({ navigation }: Props) {
         }
     };
 
-    useEffect(() => {
-        getTaksCategory()
-    }, [])
+    useFocusEffect(
+        useCallback(() => {
+            getTaksCategory();
+        }, [])
+    );
 
     const getTaksCategory = async () => {
         try {
@@ -80,7 +85,7 @@ export default function AddTaskScreen({ navigation }: Props) {
                 'https://staging-satuintegritas.codingcollective.com/api/member/category-tasks',
                 {
                     headers: {
-                        'Authorization': 'Bearer 91|5iYSS94S9ZAB7nw5JiAjpDm7H8Et9nHGRl96XRWN773f9d4f',
+                        'Authorization': 'Bearer 99|F67d6X8J6RpQRP9vZjpF6x0v90mP4xvZdfjBkbq12097bda7',
                         'Accept': 'application/json',
                     },
                 }
@@ -96,6 +101,45 @@ export default function AddTaskScreen({ navigation }: Props) {
             } else {
                 console.error('Error:', error.message);
             }
+        }
+    }
+
+    const submitTasks = async () => {
+        setIsFetch(true)
+        try {
+            const payload = {
+                tasks: forms.map(form => ({
+                    category_id: form.kategoriId,
+                    title: form.judul,
+                    location: "Kantor",
+                    description: form.deskripsi
+                }))
+            };
+
+            console.log('Sending Payload:', JSON.stringify(payload, null, 2));
+            const response = await axios.post(
+                'https://staging-satuintegritas.codingcollective.com/api/member/attendance/' + data.id + '/tasks',
+                payload,
+                {
+                    headers: {
+                        'Authorization': 'Bearer 99|F67d6X8J6RpQRP9vZjpF6x0v90mP4xvZdfjBkbq12097bda7',
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                }
+            );
+
+            if (response.status >= 200 && response.status < 300) {
+                navigation.replace('Absence')
+            }
+        } catch (error: any) {
+            if (error.response) {
+                console.error('Server Error:', error.response.data);
+            } else {
+                console.error('Network/Request Error:', error.message);
+            }
+        } finally {
+            setIsFetch(false)
         }
     };
 
@@ -205,7 +249,7 @@ export default function AddTaskScreen({ navigation }: Props) {
                 </ScrollView>
                 <TouchableOpacity style={{ marginVertical: 24 }}
                     disabled={isFetch}
-                    onPress={() => console.log(forms)}>
+                    onPress={() => submitTasks()}>
                     <LinearGradient
                         colors={['#199E76', '#AED63B']}
                         style={{ padding: 14, borderRadius: 10 }}

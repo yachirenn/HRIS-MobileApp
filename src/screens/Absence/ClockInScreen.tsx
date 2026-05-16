@@ -116,7 +116,7 @@ export default function CheckInScreen({ navigation }: Props) {
                         month: String(month).padStart(2, '0') + '-' + year
                     },
                     headers: {
-                        'Authorization': 'Bearer 91|5iYSS94S9ZAB7nw5JiAjpDm7H8Et9nHGRl96XRWN773f9d4f',
+                        'Authorization': 'Bearer 99|F67d6X8J6RpQRP9vZjpF6x0v90mP4xvZdfjBkbq12097bda7',
                         'Accept': 'application/json',
                     },
                 }
