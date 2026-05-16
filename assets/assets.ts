@@ -5,5 +5,6 @@ export const Images = {
   splashCenter: require('./images/splash-center.png'),
   bgCheckin: require('./images/bg-checkin.png'),
   bgCheckOut: require('./images/bg-checkout.png'),
-  buttonMasuk: require('./images/btn-masuk.png')
+  buttonMasuk: require('./images/btn-masuk.png'),
+  absenceSuccess: require('./images/absence-Success.png'),
 };

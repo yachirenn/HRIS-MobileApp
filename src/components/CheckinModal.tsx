@@ -1,41 +1,114 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import Modal from 'react-native-modal';
-import { WithLocalSvg } from 'react-native-svg/css'; // Jika pakai SVG untuk ikon
+import { WithLocalSvg } from 'react-native-svg/css';
+import { formatDate, formatTime } from '../utils/dateFormatter';
 
 const DetailAbsensiModal = ({ isVisible, onClose, data }: any) => {
+    const [localData, setLocalData] = useState(data);
+    const [localTasks, setLocalTasks] = useState<any[]>([])
+
+    useEffect(() => {
+        if (data) {
+            setLocalData(data);
+            setLocalTasks(data.detail.tasks)
+        }
+    }, [data]);
+
     return (
         <Modal
             isVisible={isVisible}
-            onBackdropPress={onClose}
-            animationOut="zoomOut"
-            backdropOpacity={0.5}
-        >
+            animationOut="slideOutDown"
+            backdropOpacity={0}
+            useNativeDriver={true}
+            style={{ backgroundColor: 'rgba(0,0,0,0.5)', margin: 0 }}>
             <View style={styles.modalContent}>
-                <View style={styles.headerRow}>
-                    <Text style={styles.headerTitle}>Masuk</Text>
+                <View style={{ flexDirection: 'row', gap: 10, marginBottom: 15 }}>
+                    <WithLocalSvg
+                        width={16}
+                        height={16}
+                        asset={require('../../assets/images/svg/absence.svg')}
+                        style={styles.myAuto}
+                    />
+                    <Text style={{ fontSize: 14, color: '#0C513C', fontWeight: '600' }}>{localData?.status_label || 'Detail Absensi'}</Text>
                 </View>
 
-                <Text style={styles.label}>Tanggal</Text>
+                <Text style={{ fontSize: 12, color: '#6C7278', fontWeight: '500', marginBottom: 10 }}>Tanggal</Text>
                 <View style={styles.inputBox}>
-                    <Text style={styles.inputText}>10 April 2026</Text>
+                    <WithLocalSvg
+                        width={16}
+                        height={16}
+                        asset={require('../../assets/images/svg/date.svg')}
+                        style={styles.myAuto}
+                    />
+                    <Text style={[styles.myAuto, { fontSize: 12, fontWeight: '500', color: '#000000' }]}>{formatDate(localData?.occurred_at) || '-'}</Text>
                 </View>
 
-                <Text style={styles.label}>Pukul</Text>
+                <Text style={{ fontSize: 12, color: '#6C7278', fontWeight: '500', marginBottom: 10 }}>Pukul</Text>
                 <View style={styles.inputBox}>
-                    <Text style={styles.inputText}>08.50 WIB</Text>
+                    <WithLocalSvg
+                        width={16}
+                        height={16}
+                        asset={require('../../assets/images/svg/timer.svg')}
+                        style={styles.myAuto}
+                    />
+                    <Text style={[styles.myAuto, { fontSize: 12, fontWeight: '500', color: '#000000' }]}>{formatTime(localData?.occurred_at) || '-'} WIB</Text>
                 </View>
 
-                <Text style={styles.label}>Lokasi</Text>
+                <Text style={{ fontSize: 12, color: '#6C7278', fontWeight: '500', marginBottom: 10 }}>Lokasi</Text>
                 <View style={[styles.inputBox, styles.addressBox]}>
-                    <Text style={styles.locationName}>JCH by Coding Collective</Text>
-                    <Text style={styles.addressText}>
+                    <View style={{ flexDirection: 'row', gap: 10 }}>
+                        <WithLocalSvg
+                            width={16}
+                            height={16}
+                            asset={require('../../assets/images/svg/pointer-green.svg')}
+                            style={styles.myAuto}
+                        />
+                        <Text style={{ fontSize: 12, fontWeight: '500', color: '#000000' }}>JCH by Coding Collective</Text>
+                    </View>
+                    <Text style={{ fontSize: 12, color: '#6C7278' }}>
                         Jl. Patih Singoranu, Sorosutan, Kec. Umbulharjo, Kota Yogyakarta...
                     </Text>
                 </View>
 
-                <TouchableOpacity style={styles.buttonTutup} onPress={onClose}>
-                    <Text style={styles.buttonText}>Tutup</Text>
+                {localTasks?.length > 0 &&
+                    <View style={{ marginBottom: 20 }}>
+                        <Text style={{ fontSize: 12, color: '#6C7278', fontWeight: '500', marginBottom: 10 }}>Tugas</Text>
+                        <FlatList
+                            data={localTasks}
+                            keyExtractor={(item) => item.id}
+                            renderItem={({ item }) => {
+                                return (
+                                    <View style={{ flexDirection: 'row', gap: 10 }}>
+                                        <WithLocalSvg
+                                            width={12}
+                                            height={12}
+                                            asset={require('../../assets/images/svg/tasks.svg')}
+                                            style={styles.myAuto}
+                                        />
+                                        <Text style={[styles.myAuto, { fontSize: 12, color: '#000000' }]}>{item.title}</Text>
+                                    </View>
+                                )
+                            }}
+                            contentContainerStyle={{
+                                maxHeight: 20
+                            }}
+                            ItemSeparatorComponent={() => <View style={{ height: 5 }} />}
+                        />
+                    </View>
+                }
+
+                <TouchableOpacity onPress={onClose}>
+                    <LinearGradient
+                        colors={['#199E76', '#AED63B']}
+                        style={{ padding: 12, borderRadius: 10 }}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}>
+                        <Text style={{ fontSize: 14, fontWeight: '500', color: '#FFFFFF', textAlign: 'center' }}>
+                            Tutup
+                        </Text>
+                    </LinearGradient>
                 </TouchableOpacity>
             </View>
         </Modal>
@@ -47,22 +120,11 @@ const styles = StyleSheet.create({
         backgroundColor: 'white',
         padding: 20,
         borderRadius: 16,
+        marginHorizontal: 24
     },
-    headerRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: 15,
-    },
-    headerTitle: {
-        fontSize: 18,
-        fontWeight: '700',
-        color: '#6C7278',
-        marginLeft: 8,
-    },
-    label: {
-        fontSize: 14,
-        color: '#9CA3AF',
-        marginBottom: 6,
+    myAuto: {
+        marginTop: 'auto',
+        marginBottom: 'auto'
     },
     inputBox: {
         borderWidth: 1,
@@ -72,38 +134,12 @@ const styles = StyleSheet.create({
         marginBottom: 15,
         flexDirection: 'row',
         alignItems: 'center',
-    },
-    inputText: {
-        fontSize: 15,
-        color: '#1F2937',
-        fontWeight: '600',
+        gap: 10
     },
     addressBox: {
         flexDirection: 'column',
         alignItems: 'flex-start',
-    },
-    locationName: {
-        fontWeight: '700',
-        color: '#374151',
-        marginBottom: 4,
-    },
-    addressText: {
-        fontSize: 13,
-        color: '#6B7280',
-        lineHeight: 18,
-    },
-    buttonTutup: {
-        backgroundColor: '#34A853', // Sesuaikan gradient hijau kamu
-        padding: 14,
-        borderRadius: 10,
-        alignItems: 'center',
-        marginTop: 10,
-    },
-    buttonText: {
-        color: 'white',
-        fontWeight: '700',
-        fontSize: 16,
-    },
+    }
 });
 
 export default DetailAbsensiModal;

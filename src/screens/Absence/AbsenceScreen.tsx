@@ -1,87 +1,17 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { FlatList, ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, ImageBackground, NativeModules, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { WithLocalSvg } from 'react-native-svg/css';
 import { AppStackParams } from '../../navigation/AppStack';
 import { Images } from '../../../assets/assets';
+import axios from 'axios';
+import { formatTime, getDateNumber, getShortDay } from '../../utils/dateFormatter';
+
+const { LivenessScanner } = NativeModules;
 
 type Props = NativeStackScreenProps<AppStackParams, 'Absence'>;
-
-const data: any[] = [
-    {
-        "id": 1,
-        "attendance_summary": {
-            "day": "Tuesday",
-            "date": "08 April 2026",
-            "clock_in": "08:00",
-            "clock_out": "16:00",
-            "compliance_score": 97
-        },
-        "tasks": [
-            {
-                "id": 101,
-                "title": "Desain Website",
-                "is_completed": true
-            },
-            {
-                "id": 102,
-                "title": "Slicing UI",
-                "is_completed": true
-            },
-            {
-                "id": 103,
-                "title": "Membuat UI Halaman Kontrak",
-                "is_completed": true
-            }
-        ]
-    },
-    {
-        "id": 2,
-        "attendance_summary": {
-            "day": "Wednesday",
-            "date": "09 April 2026",
-            "clock_in": "08:15",
-            "clock_out": "17:00",
-            "compliance_score": 90
-        },
-        "tasks": [
-            {
-                "id": 201,
-                "title": "Integrasi API Geolocation",
-                "is_completed": true
-            },
-            {
-                "id": 202,
-                "title": "Fixing Bug Background Gradient",
-                "is_completed": false
-            }
-        ]
-    },
-    {
-        "id": 3,
-        "attendance_summary": {
-            "day": "Thursday",
-            "date": "10 April 2026",
-            "clock_in": "07:50",
-            "clock_out": "16:10",
-            "compliance_score": 100
-        },
-        "tasks": [
-            {
-                "id": 301,
-                "title": "Setup Liveness Detection",
-                "is_completed": false
-            },
-            {
-                "id": 302,
-                "title": "Meeting Progress Report",
-                "is_completed": true
-            }
-        ]
-    }
-]
 
 const AbsenceList = ({ data }: any) => {
     return (
@@ -94,10 +24,10 @@ const AbsenceList = ({ data }: any) => {
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                     <View style={{ paddingVertical: 8, paddingHorizontal: 16, backgroundColor: 'white', borderRadius: 12, height: 70, width: 70 }}>
                         <Text style={{ fontSize: 17, fontWeight: 500, textAlign: 'center', color: '#454652' }}>
-                            {data.attendance_summary.day.substring(0, 3)}
+                            {getShortDay(data?.created_at)}
                         </Text>
                         <Text style={{ fontSize: 24, fontWeight: 700, textAlign: 'center', color: '#454652', marginTop: 'auto' }}>
-                            {data.attendance_summary.date.substring(0, 2)}
+                            {getDateNumber(data?.created_at)}
                         </Text>
                     </View>
                     <View style={styles.myAuto}>
@@ -105,7 +35,7 @@ const AbsenceList = ({ data }: any) => {
                             Clock In
                         </Text>
                         <Text style={{ fontSize: 16, fontWeight: 700, textAlign: 'center', color: 'white' }}>
-                            {data.attendance_summary.clock_in}
+                            {data.check_in ? formatTime(data.check_in) : '--:--'}
                         </Text>
                     </View>
                     <View style={{
@@ -118,7 +48,7 @@ const AbsenceList = ({ data }: any) => {
                             Clock Out
                         </Text>
                         <Text style={{ fontSize: 16, fontWeight: 700, textAlign: 'center', color: 'white' }}>
-                            {data.attendance_summary.clock_out}
+                            {data.check_out ? formatTime(data.check_out) : '--:--'}
                         </Text>
                     </View>
                 </View>
@@ -127,7 +57,7 @@ const AbsenceList = ({ data }: any) => {
                         Skor Kepatuhan
                     </Text>
                     <Text style={{ fontSize: 24, fontWeight: 700, textAlign: 'center', color: '#199E76', marginTop: 'auto' }}>
-                        {data.attendance_summary.compliance_score}
+                        {data?.score}
                     </Text>
                 </View>
             </View>
@@ -135,30 +65,91 @@ const AbsenceList = ({ data }: any) => {
                 <Text style={{ fontSize: 14, fontWeight: '600', color: 'black', marginBottom: 12 }}>
                     Daftar Tugas
                 </Text>
-                {data.tasks.map((task: any, index: number) => (
-                    <View key={task.id}>
-                        <View style={{ flexDirection: 'row', gap: 10 }}>
-                            <WithLocalSvg
-                                width={16}
-                                height={16}
-                                asset={require('../../../assets/images/svg/circle-check.svg')}
-                                style={styles.myAuto}
-                            />
-                            <Text style={[styles.myAuto, { fontSize: 12, color: 'black' }]}>
-                                {task.title}
-                            </Text>
+                {data?.tasks && data?.tasks.length > 0 ? (
+                    data.tasks.map((task: any, index: number) => (
+                        <View key={task.id}>
+                            <View style={{ flexDirection: 'row', gap: 10 }}>
+                                <WithLocalSvg
+                                    width={16}
+                                    height={16}
+                                    asset={require('../../../assets/images/svg/circle-check.svg')}
+                                    style={styles.myAuto}
+                                />
+                                <Text style={[styles.myAuto, { fontSize: 12, color: 'black' }]}>
+                                    {task.title}
+                                </Text>
+                            </View>
+                            {index < data.tasks.length - 1 && (
+                                <View style={{ height: 1, backgroundColor: '#D9D9D9', marginVertical: 10 }} />
+                            )}
                         </View>
-                        {index < data.tasks.length - 1 && (
-                            <View style={{ height: 1, backgroundColor: '#D9D9D9', marginVertical: 10 }} />
-                        )}
+                    ))
+                ) : (
+                    <View style={{ paddingVertical: 10, alignItems: 'center' }}>
+                        <Text style={{ fontSize: 12, color: '#6C7278' }}>
+                            Belum ada tugas untuk saat ini.
+                        </Text>
                     </View>
-                ))}
+                )}
             </View>
         </LinearGradient>
     )
 }
 
 export default function AbsenceScreen({ navigation }: Props) {
+
+    const [absenceToday, setAbsenceToday] = useState<any>()
+    const [absenceHistory, setAbsenceHistory] = useState<any[]>([])
+
+    const handleStartScan = async () => {
+        try {
+            console.log("Membuka kamera native...");
+            const resultPath = await LivenessScanner.startScan();
+            navigation.navigate('ConfirmAbsence', {
+                type: 'keluar',
+                photoPath: resultPath
+            });
+
+        } catch (error) {
+            console.warn("Proses dibatalkan atau error: ", error);
+        } finally {
+
+        }
+    };
+
+    useEffect(() => {
+        getAbsence()
+    }, [])
+
+    const getAbsence = async () => {
+        try {
+            const response = await axios.get(
+                'https://staging-satuintegritas.codingcollective.com/api/member/attendance/home',
+                {
+                    headers: {
+                        'Authorization': 'Bearer 91|5iYSS94S9ZAB7nw5JiAjpDm7H8Et9nHGRl96XRWN773f9d4f',
+                        'Accept': 'application/json',
+                    },
+                }
+            );
+            const data = response.data.data
+            setAbsenceToday(data.attendance_today)
+            setAbsenceHistory(data.history)
+            console.log(data.history)
+            return response.data;
+
+
+        } catch (error: any) {
+            if (error.response) {
+                console.error('Server error during attendance:', error.response.data);
+            } else if (error.request) {
+                console.error('Network Error (No Response):', error.request);
+            } else {
+                console.error('Error:', error.message);
+            }
+        }
+    };
+
     return (
         <SafeAreaView style={styles.container}>
             <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
@@ -182,11 +173,13 @@ export default function AbsenceScreen({ navigation }: Props) {
                             />
                         </View>
                         <Text style={{ color: 'white', fontSize: 32, fontWeight: '600', marginTop: 'auto' }}>
-                            08:00
+                            {absenceToday?.clock_in ? absenceToday.clock_in : '--:--'}
                         </Text>
                     </ImageBackground>
                 </TouchableOpacity>
-                <TouchableOpacity style={{ flex: 1 }}>
+                <TouchableOpacity style={{ flex: 1 }}
+                    onPress={handleStartScan}
+                    activeOpacity={0.8}>
                     <ImageBackground
                         source={Images.bgCheckOut}
                         resizeMode="cover"
@@ -204,21 +197,23 @@ export default function AbsenceScreen({ navigation }: Props) {
                             />
                         </View>
                         <Text style={{ color: 'white', fontSize: 32, fontWeight: '600', marginTop: 'auto' }}>
-                            16:00
+                            {absenceToday?.clock_out ? absenceToday.clock_out : '--:--'}
                         </Text>
                     </ImageBackground>
                 </TouchableOpacity>
             </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-                <TouchableOpacity style={{
-                    flex: 1,
-                    padding: 16,
-                    borderWidth: 1,
-                    borderColor: '#D9D9D9',
-                    borderRadius: 10,
-                    backgroundColor: 'rgba(174, 214, 59, 0.25)',
-                    height: 120
-                }}>
+                <TouchableOpacity
+                    onPress={() => navigation.navigate('AddTask')}
+                    style={{
+                        flex: 1,
+                        padding: 16,
+                        borderWidth: 1,
+                        borderColor: '#D9D9D9',
+                        borderRadius: 10,
+                        backgroundColor: 'rgba(174, 214, 59, 0.25)',
+                        height: 120
+                    }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                         <Text style={{ color: '#454652', fontSize: 20, fontWeight: '600' }}>
                             Tugas
@@ -263,15 +258,15 @@ export default function AbsenceScreen({ navigation }: Props) {
                 <Text style={{ fontSize: 16, color: '#199E76', fontWeight: '900' }}>
                     Riwayat Absensi
                 </Text>
-                <TouchableOpacity style={styles.myAuto}>
+                <TouchableOpacity style={styles.myAuto} onPress={() => navigation.navigate('AbsenceHistory')}>
                     <Text style={{ fontSize: 14, color: '#5B5959' }}>
                         Lihat Semua
                     </Text>
                 </TouchableOpacity>
             </View>
             <FlatList
-                data={data}
-                keyExtractor={(item) => item.id.toString()}
+                data={absenceHistory}
+                keyExtractor={(item) => item.id}
                 renderItem={({ item }) =>
                     <AbsenceList data={item} />
                 }
