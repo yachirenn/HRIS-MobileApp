@@ -65,10 +65,10 @@ const DetailAbsensiModal = ({ isVisible, onClose, data }: any) => {
                             asset={require('../../assets/images/svg/pointer-green.svg')}
                             style={styles.myAuto}
                         />
-                        <Text style={{ fontSize: 12, fontWeight: '500', color: '#000000' }}>JCH by Coding Collective</Text>
+                        <Text style={{ fontSize: 12, fontWeight: '500', color: '#000000' }}>Location</Text>
                     </View>
                     <Text style={{ fontSize: 12, color: '#6C7278' }}>
-                        Jl. Patih Singoranu, Sorosutan, Kec. Umbulharjo, Kota Yogyakarta...
+                        {localData?.event === 'check_in' ? localData?.detail?.check_in_address : localData?.detail?.check_out_address}
                     </Text>
                 </View>
 

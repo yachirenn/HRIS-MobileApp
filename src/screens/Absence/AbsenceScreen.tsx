@@ -128,7 +128,7 @@ export default function AbsenceScreen({ navigation }: Props) {
                 'https://staging-satuintegritas.codingcollective.com/api/member/attendance/home',
                 {
                     headers: {
-                        'Authorization': 'Bearer 99|F67d6X8J6RpQRP9vZjpF6x0v90mP4xvZdfjBkbq12097bda7',
+                        'Authorization': 'Bearer 116|xnvh8d8drJU6qvjt7nQyhe7e0iag7FH7Ys0byjal04a7a03b',
                         'Accept': 'application/json',
                     },
                 }
@@ -156,6 +156,7 @@ export default function AbsenceScreen({ navigation }: Props) {
             <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
                 <TouchableOpacity
                     style={{ flex: 1 }}
+                    disabled={absenceToday?.clock_in !== null}
                     onPress={() => navigation.navigate('Checkin')}>
                     <ImageBackground
                         source={Images.bgCheckin}
@@ -174,11 +175,12 @@ export default function AbsenceScreen({ navigation }: Props) {
                             />
                         </View>
                         <Text style={{ color: 'white', fontSize: 32, fontWeight: '600', marginTop: 'auto' }}>
-                            {absenceToday?.clock_in ? absenceToday.clock_in : '--:--'}
+                            {absenceToday?.clock_in ? formatTime(absenceToday.clock_in) : '--:--'}
                         </Text>
                     </ImageBackground>
                 </TouchableOpacity>
                 <TouchableOpacity style={{ flex: 1 }}
+                    disabled={absenceToday?.clock_out !== null}
                     onPress={handleStartScan}
                     activeOpacity={0.8}>
                     <ImageBackground
@@ -198,7 +200,7 @@ export default function AbsenceScreen({ navigation }: Props) {
                             />
                         </View>
                         <Text style={{ color: 'white', fontSize: 32, fontWeight: '600', marginTop: 'auto' }}>
-                            {absenceToday?.clock_out ? absenceToday.clock_out : '--:--'}
+                            {absenceToday?.clock_out ? formatTime(absenceToday.clock_out) : '--:--'}
                         </Text>
                     </ImageBackground>
                 </TouchableOpacity>

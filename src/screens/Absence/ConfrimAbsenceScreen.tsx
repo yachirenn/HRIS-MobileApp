@@ -109,7 +109,7 @@ export default function ConfrimAbsenceScreen({ route, navigation }: Props) {
                 'POST',
                 `https://staging-satuintegritas.codingcollective.com/api/member/attendance/${type === 'masuk' ? 'clock-in' : 'clock-out'}`,
                 {
-                    'Authorization': 'Bearer 99|F67d6X8J6RpQRP9vZjpF6x0v90mP4xvZdfjBkbq12097bda7',
+                    'Authorization': 'Bearer 116|xnvh8d8drJU6qvjt7nQyhe7e0iag7FH7Ys0byjal04a7a03b',
                     'Content-Type': 'multipart/form-data',
                 },
                 [
@@ -122,7 +122,8 @@ export default function ConfrimAbsenceScreen({ route, navigation }: Props) {
                     { name: 'latitude', data: String(coordinate.latitude) },
                     { name: 'longitude', data: String(coordinate.longitude) },
                     { name: 'biometric_status', data: 'verified' },
-                    { name: 'fake_gps_detected', data: '' }
+                    { name: 'fake_gps_detected', data: '' },
+                    { name: 'address', data: address.display_name }
                 ]
             );
             if (response.respInfo.status >= 200 && response.respInfo.status < 300) {
