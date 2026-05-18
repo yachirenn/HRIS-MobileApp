@@ -10,6 +10,8 @@ import { formatTime, getDateNumber, getShortDay } from '../../utils/dateFormatte
 import { useFocusEffect } from "@react-navigation/native";
 import client from '../../api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import AppHeader from '../../components/AppHeader';
+import Ionicons from '@react-native-vector-icons/ionicons';
 
 const { LivenessScanner } = NativeModules;
 
@@ -154,6 +156,9 @@ export default function AbsenceScreen({ navigation }: Props) {
 
     return (
         <SafeAreaView style={styles.container}>
+            <View style={{ padding: 30 }}>
+                <Text style={{ fontSize: 18, color: '#199E76', fontWeight: '600', textAlign: 'center' }}>Absensi</Text>
+            </View>
             <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
                 <TouchableOpacity
                     style={{ flex: 1 }}
@@ -208,7 +213,7 @@ export default function AbsenceScreen({ navigation }: Props) {
             </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
                 <TouchableOpacity
-                    onPress={() => navigation.navigate('AddTask', { data: "019e31dc-46d1-72f1-b56b-c85cd3d0a065" })}
+                    // onPress={() => navigation.navigate('AddTask', { data: "019e31dc-46d1-72f1-b56b-c85cd3d0a065" })}
                     style={{
                         flex: 1,
                         padding: 16,

@@ -10,6 +10,7 @@ import Geolocation from 'react-native-geolocation-service';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 import { formatDate, formatTime } from "../../utils/dateFormatter";
+import Ionicons from "@react-native-vector-icons/ionicons";
 
 const { LivenessScanner } = NativeModules;
 
@@ -145,6 +146,31 @@ export default function CheckInScreen({ navigation }: Props) {
 
     return (
         <SafeAreaView style={styles.container}>
+            <View style={{
+                flexDirection: 'row',
+                paddingVertical: 30,
+                alignItems: 'center',
+                position: 'relative',
+                width: '100%'
+            }}>
+                <TouchableOpacity
+                    onPress={() => navigation.goBack()}
+                    style={{ zIndex: 1 }} >
+                    <Ionicons name="arrow-back" size={22} color="#199E76" />
+                </TouchableOpacity>
+
+                <View style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                }}>
+                    <Text style={{ fontSize: 18, color: '#199E76', fontWeight: '600' }}>
+                        Absensi Masuk
+                    </Text>
+                </View>
+            </View>
             <TouchableOpacity
                 style={{ alignSelf: 'center', marginBottom: 15 }}
                 onPress={handleStartScan}

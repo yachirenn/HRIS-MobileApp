@@ -7,6 +7,7 @@ import LinearGradient from "react-native-linear-gradient";
 import { useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
+import Ionicons from "@react-native-vector-icons/ionicons";
 
 
 type Props = NativeStackScreenProps<AppStackParams, 'AddTask'>;
@@ -82,14 +83,14 @@ export default function AddTaskScreen({ route, navigation }: Props) {
 
     const getTaksCategory = async () => {
         try {
-        const token = await AsyncStorage.getItem('token');
+            const token = await AsyncStorage.getItem('token');
 
             const response = await client.get(
                 '/member/category-tasks',
                 {
                     headers: {
-                    Authorization: `Bearer ${token}`,
-                    Accept: 'application/json',
+                        Authorization: `Bearer ${token}`,
+                        Accept: 'application/json',
                     },
                 }
             );
@@ -98,6 +99,13 @@ export default function AddTaskScreen({ route, navigation }: Props) {
             return response.data;
         } catch (error: any) {
             if (error.response) {
+                const errorData = error.response.data.data
+                if (!errorData || errorData.length === 0) {
+                    const placeholderData = [
+                        { id: 'empty', name: 'Tidak terdapat kategori' }
+                    ];
+                    setTaskCategory(placeholderData);
+                }
                 console.error('Server error during attendance:', error.response.data);
             } else if (error.request) {
                 console.error('Network Error (No Response):', error.request);
@@ -128,8 +136,8 @@ export default function AddTaskScreen({ route, navigation }: Props) {
                 payload,
                 {
                     headers: {
-                    Authorization: `Bearer ${token}`,
-                    Accept: 'application/json',
+                        Authorization: `Bearer ${token}`,
+                        Accept: 'application/json',
                     },
                 }
             );
@@ -154,6 +162,31 @@ export default function AddTaskScreen({ route, navigation }: Props) {
                 style={{ flex: 1 }}
                 behavior={Platform.OS === "ios" ? "padding" : "padding"}
                 keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}>
+                <View style={{
+                    flexDirection: 'row',
+                    paddingVertical: 30,
+                    alignItems: 'center',
+                    position: 'relative',
+                    width: '100%'
+                }}>
+                    <TouchableOpacity
+                        onPress={() => navigation.goBack()}
+                        style={{ zIndex: 1 }} >
+                        <Ionicons name="arrow-back" size={22} color="#199E76" />
+                    </TouchableOpacity>
+
+                    <View style={{
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                    }}>
+                        <Text style={{ fontSize: 18, color: '#199E76', fontWeight: '600' }}>
+                            Tambah Tugas
+                        </Text>
+                    </View>
+                </View>
                 <ScrollView
                     contentContainerStyle={{ paddingBottom: 24 }}
                     keyboardShouldPersistTaps="handled">
@@ -182,10 +215,12 @@ export default function AddTaskScreen({ route, navigation }: Props) {
                                     <View style={styles.dropdownBox}>
                                         {tasksCategory.map((item, catIndex) => {
                                             const isSelected = form.kategoriId === item.id;
+                                            const isEmptyPlaceholder = item.id === 'empty';
                                             return (
                                                 <View key={item.id || catIndex}>
                                                     <TouchableOpacity
                                                         style={styles.categoryItem}
+                                                        disabled={isEmptyPlaceholder}
                                                         onPress={() => handleSelectCategory(form.id, item)}>
                                                         <Text style={[
                                                             styles.categoryText,

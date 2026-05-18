@@ -28,8 +28,6 @@ class LivenessActivity : AppCompatActivity() {
 
     private var missionPhase = 0 
     private var isProcessing = false
-    
-    // VARIABEL YANG SEMPAT HILANG: Didaftarkan sebagai Long
     private var holdStartTime: Long = 0L 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -137,6 +135,10 @@ class LivenessActivity : AppCompatActivity() {
             if (mediaImage != null && !isProcessing) {
                 val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
                 
+                // Ambil ukuran dimensi frame kamera saat ini
+                val frameWidth = imageProxy.width
+                val frameHeight = imageProxy.height
+
                 detector.process(image)
                     .addOnSuccessListener { faces ->
                         if (faces.isNotEmpty()) {
@@ -145,11 +147,46 @@ class LivenessActivity : AppCompatActivity() {
                             val leftEye = face.leftEyeOpenProbability ?: 1.0f
                             val rightEye = face.rightEyeOpenProbability ?: 1.0f
                             val headAngleY = face.headEulerAngleY
+                            
+                            // Ambil posisi kotak pembatas wajah
+                            val bounds = face.boundingBox
+                            
+                            // Hitung titik tengah wajah dari hasil deteksi
+                            val faceCenterX = bounds.centerX()
+                            val faceCenterY = bounds.centerY()
+
+                            // Hitung titik tengah frame kamera asli
+                            val frameCenterX = frameWidth / 2
+                            val frameCenterY = frameHeight / 2
+
+                            // Jarak toleransi pergeseran wajah dari pusat layar (dalam pixel)
+                            val maxAllowedOffset = 120 
 
                             when (missionPhase) {
+                                // TAHAP 0: WAJIB PENUHI SYARAT FULL FACE DI TENGAH
                                 0 -> {
-                                    if (face.boundingBox.width() > 200) {
+                                    // 1. Cek apakah wajah berada di area tengah kamera
+                                    val isCenteredX = Math.abs(faceCenterX - frameCenterX) < maxAllowedOffset
+                                    val isCenteredY = Math.abs(faceCenterY - frameCenterY) < maxAllowedOffset
+
+                                    // 2. Cek apakah wajah terpotong batas pinggir layar kamera asli
+                                    val isNotCropped = bounds.left > 10 && 
+                                                       bounds.top > 10 && 
+                                                       bounds.right < (frameWidth - 10) && 
+                                                       bounds.bottom < (frameHeight - 10)
+
+                                    // 3. Cek ukuran minimal wajah (220 pixel agar wajah cukup dekat)
+                                    val isSizeValid = bounds.width() > 220
+
+                                    if (isCenteredX && isCenteredY && isNotCropped && isSizeValid) {
                                         onMissionUpdate(1, "Silakan berkedip")
+                                    } else {
+                                        // Beri instruksi yang jelas ke user mengapa sistem menolak
+                                        if (!isSizeValid) {
+                                            onMissionUpdate(0, "Dekatkan wajah Anda ke kamera")
+                                        } else if (!isNotCropped || !isCenteredX || !isCenteredY) {
+                                            onMissionUpdate(0, "Posisikan seluruh wajah di tengah bingkai")
+                                        }
                                     }
                                 }
                                 1 -> {
@@ -169,14 +206,11 @@ class LivenessActivity : AppCompatActivity() {
                                 }
                                 4 -> {
                                     if (headAngleY > -10 && headAngleY < 10) {
-                                        
-                                        // PENGGUNAAN WAKTU YANG AMAN DI KOTLIN
                                         if (holdStartTime == 0L) {
                                             holdStartTime = System.currentTimeMillis()
                                         }
 
                                         val elapsedTime = System.currentTimeMillis() - holdStartTime
-                                        // Gunakan huruf L untuk kalkulasi aman
                                         val secondsLeft = 3L - (elapsedTime / 1000L)
 
                                         if (elapsedTime >= 3000L) { 
@@ -190,10 +224,16 @@ class LivenessActivity : AppCompatActivity() {
                                         }
                                         
                                     } else {
-                                        holdStartTime = 0L // Reset ke nilai Long
+                                        holdStartTime = 0L 
                                         onMissionUpdate(4, "Tolong hadap lurus ke depan")
                                     }
                                 }
+                            }
+                        } else {
+                            // Jika saat proses verifikasi wajah tiba-tiba hilang total dari frame
+                            if (missionPhase > 0 && missionPhase < 5) {
+                                holdStartTime = 0L
+                                onMissionUpdate(0, "Wajah hilang, posisikan ulang wajah Anda")
                             }
                         }
                     }
