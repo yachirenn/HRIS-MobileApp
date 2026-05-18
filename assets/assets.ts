@@ -7,4 +7,5 @@ export const Images = {
   bgCheckOut: require('./images/bg-checkout.png'),
   buttonMasuk: require('./images/btn-masuk.png'),
   absenceSuccess: require('./images/absence-Success.png'),
+  blankProfile: require('./images/profile-placeholder.png'),
 };

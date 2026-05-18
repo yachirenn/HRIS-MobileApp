@@ -8,6 +8,8 @@ import LinearGradient from "react-native-linear-gradient";
 import DetailAbsensiModal from "../../components/CheckinModal";
 import axios from "axios";
 import { formatDate, formatTime } from "../../utils/dateFormatter";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import client from '../../api/client';
 
 type Props = NativeStackScreenProps<AppStackParams, 'AbsenceHistory'>;
 
@@ -43,18 +45,21 @@ export default function AbsenceHistoryScreen({ navigation }: Props) {
 
     const getAbsenceHistory = async ({ month, year }: any) => {
         try {
-            const response = await axios.get(
-                'https://staging-satuintegritas.codingcollective.com/api/member/attendance',
+            const token = await AsyncStorage.getItem('token');
+
+                const response = await client.get(
+                    '/member/attendance',
                 {
                     params: {
                         month: String(month).padStart(2, '0') + '-' + year
                     },
                     headers: {
-                        'Authorization': 'Bearer 91|5iYSS94S9ZAB7nw5JiAjpDm7H8Et9nHGRl96XRWN773f9d4f',
+                        "Authorization": `Bearer ${token}`,
                         'Accept': 'application/json',
                     },
                 }
-            );
+                );
+
             const data = response.data.data
             setTotalIzin(data.total_izin)
             setTotalMasuk(data.total_masuk)

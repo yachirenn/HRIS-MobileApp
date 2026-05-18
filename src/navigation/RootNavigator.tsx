@@ -5,11 +5,13 @@ import { useAuth } from '../context/AuthContext';
 import AuthStack from './AuthStack';
 import AppStack from './AppStack';
 import SplashScreen from '../screens/SplashScreen';
+import { navigationRef } from './navigationRef';
 
 export default function RootNavigator() {
   const { token } = useAuth();
 
   const [isReady, setIsReady] = useState(false);
+  const [currentRoute, setCurrentRoute] = useState<string>('Home');
 
   const opacity = useRef(new Animated.Value(1)).current;
 
@@ -25,11 +27,25 @@ export default function RootNavigator() {
 
   return (
     <View style={styles.container}>
-      <NavigationContainer>
-        {token ? <AppStack /> : <AuthStack />}
+      <NavigationContainer
+        ref={navigationRef}
+        onReady={() => {
+          const route = navigationRef.getCurrentRoute();
+          setCurrentRoute(route?.name || 'Home');
+        }}
+        onStateChange={() => {
+          const route = navigationRef.getCurrentRoute();
+          setCurrentRoute(route?.name || 'Home');
+        }}
+      >
+        {token ? (
+          <AppStack currentRoute={currentRoute} />
+        ) : (
+          <AuthStack />
+        )}
       </NavigationContainer>
 
-      {/* SPLASH OVERLAY */}
+      {/* SPLASH */}
       {!isReady && (
         <Animated.View
           style={[

@@ -6,9 +6,10 @@ import LinearGradient from 'react-native-linear-gradient';
 import { WithLocalSvg } from 'react-native-svg/css';
 import { AppStackParams } from '../../navigation/AppStack';
 import { Images } from '../../../assets/assets';
-import axios from 'axios';
 import { formatTime, getDateNumber, getShortDay } from '../../utils/dateFormatter';
 import { useFocusEffect } from "@react-navigation/native";
+import client from '../../api/client';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { LivenessScanner } = NativeModules;
 
@@ -124,15 +125,15 @@ export default function AbsenceScreen({ navigation }: Props) {
 
     const getAbsence = async () => {
         try {
-            const response = await axios.get(
-                'https://staging-satuintegritas.codingcollective.com/api/member/attendance/home',
-                {
-                    headers: {
-                        'Authorization': 'Bearer 116|xnvh8d8drJU6qvjt7nQyhe7e0iag7FH7Ys0byjal04a7a03b',
-                        'Accept': 'application/json',
-                    },
-                }
-            );
+            const token = await AsyncStorage.getItem('token');
+
+            const response = await client.get('/member/attendance/home', {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/json',
+                },
+            });
+
             const data = response.data.data
             setAbsenceToday(data.attendance_today)
             setAbsenceHistory(data.history)

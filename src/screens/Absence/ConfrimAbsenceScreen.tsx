@@ -7,6 +7,8 @@ import LinearGradient from "react-native-linear-gradient";
 import { useEffect, useState } from "react";
 import Geolocation from 'react-native-geolocation-service';
 import ReactNativeBlobUtil from "react-native-blob-util";
+import { BASE_URL } from '../../api/client';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 type Props = NativeStackScreenProps<AppStackParams, 'ConfirmAbsence'>;
 
@@ -105,11 +107,14 @@ export default function ConfrimAbsenceScreen({ route, navigation }: Props) {
         setIsFetch(true);
         try {
             const purePath = photoPath.replace('file://', '');
+            const token = await AsyncStorage.getItem('token');
+            console.log(token)
+            console.log(BASE_URL)
             const response = await ReactNativeBlobUtil.fetch(
                 'POST',
-                `https://staging-satuintegritas.codingcollective.com/api/member/attendance/${type === 'masuk' ? 'clock-in' : 'clock-out'}`,
+                `${BASE_URL}/member/attendance/${type === 'masuk' ? 'clock-in' : 'clock-out'}`,
                 {
-                    'Authorization': 'Bearer 116|xnvh8d8drJU6qvjt7nQyhe7e0iag7FH7Ys0byjal04a7a03b',
+                    'Authorization': `Bearer ${token}`,
                     'Content-Type': 'multipart/form-data',
                 },
                 [

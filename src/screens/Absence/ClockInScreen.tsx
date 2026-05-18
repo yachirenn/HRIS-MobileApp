@@ -7,7 +7,8 @@ import { WithLocalSvg } from "react-native-svg/css";
 import React, { useEffect, useState } from "react";
 import DetailAbsensiModal from "../../components/CheckinModal";
 import Geolocation from 'react-native-geolocation-service';
-import axios from "axios";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import client from '../../api/client';
 import { formatDate, formatTime } from "../../utils/dateFormatter";
 
 const { LivenessScanner } = NativeModules;
@@ -109,17 +110,20 @@ export default function CheckInScreen({ navigation }: Props) {
 
     const getAbsenceHistory = async ({ month, year }: any) => {
         try {
-            const response = await axios.get(
-                'https://staging-satuintegritas.codingcollective.com/api/member/attendance',
+            const token = await AsyncStorage.getItem('token');
+
+            const response = await client.get(
+                '/member/attendance',
                 {
                     params: {
                         month: String(month).padStart(2, '0') + '-' + year
                     },
                     headers: {
-                        'Authorization': 'Bearer 99|F67d6X8J6RpQRP9vZjpF6x0v90mP4xvZdfjBkbq12097bda7',
+                        'Authorization': `Bearer ${token}`,
                         'Accept': 'application/json',
                     },
                 }
+
             );
             const data = response.data.data
             setAbsenceData(data.attendances)

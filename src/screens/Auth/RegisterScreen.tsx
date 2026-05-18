@@ -5,18 +5,21 @@ import {
   Platform, Image, ScrollView,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AuthStackParams } from '../navigation/AuthStack';
+import { AuthStackParams } from '../../navigation/AuthStack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Images } from '../../assets/assets';
+import { Images } from '../../../assets/assets';
 
-import Input from '../components/Input';
-import Button from '../components/PrimaryButton';
-import GoogleButton from '../components/GoogleButton';
-import { register } from '../api/auth';
+import Input from '../../components/Input';
+import Button from '../../components/PrimaryButton';
+import GoogleButton from '../../components/GoogleButton';
+import { register } from '../../api/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getFcmToken } from '../../utils/fcm';
 
 type Props = NativeStackScreenProps<AuthStackParams, 'Register'>;
 
 export default function RegisterScreen({ navigation }: Props) {
+  const [name, setName] = useState('');
   const [nik, setNik] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,6 +27,7 @@ export default function RegisterScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(false);
 
   const [errors, setErrors] = useState({
+    name: '',
     nik: '',
     email: '',
     password: '',
@@ -36,15 +40,21 @@ export default function RegisterScreen({ navigation }: Props) {
   const handleRegister = async () => {
     setApiError('');
     setApiSuccess('');
+    const fcmToken = await getFcmToken();
 
     let valid = true;
     const newErrors = {
+      name: '',
       nik: '',
       email: '',
       password: '',
       confirmPassword: '',
     };
 
+    if (!name) {
+      newErrors.name = 'Nama wajib diisi';
+      valid = false;
+    }
     if (!nik) {
       newErrors.nik = 'NIK wajib diisi';
       valid = false;
@@ -84,10 +94,12 @@ export default function RegisterScreen({ navigation }: Props) {
     setLoading(true);
 
     const res = await register({
+      name,
       nik,
       email,
       password,
       password_confirmation: confirmPassword,
+      fcm_token: fcmToken,
     });
 
     setLoading(false);
@@ -97,11 +109,25 @@ export default function RegisterScreen({ navigation }: Props) {
       return;
     }
 
-    setApiSuccess('Registrasi berhasil!');
+    console.log('Register success:', res);
 
-    setTimeout(() => {
-      navigation.navigate('Login');
-    }, 1500);
+    const emailUser = res.data?.user.email;
+    const token = res.data?.user.otp_token;
+
+    if (!token) {
+      setApiError('OTP token tidak ditemukan');
+      return;
+    }
+
+    await AsyncStorage.multiSet([
+      ['authtoken', token],
+      ['authstatus', 'register'],
+    ]);
+
+    navigation.navigate('OtpVerification', {
+      email: emailUser,
+      token,
+    });
   };
 
   return (
@@ -117,7 +143,7 @@ export default function RegisterScreen({ navigation }: Props) {
             style={{ width: 24, height: 24, marginBottom: 32 }}
           />
 
-          <Text style={styles.title}>Daftar{"\n"}Akun</Text>
+          <Text style={styles.title}>Daftar Akun</Text>
           <Text style={styles.subtitle}>
             Daftarkan akun Anda untuk melanjutkan.
           </Text>
@@ -135,6 +161,19 @@ export default function RegisterScreen({ navigation }: Props) {
           >
             {/* INPUT */}
             <View>
+              <Input
+                label="Nama Lengkap"
+                placeholder="Nama Lengkap"
+                type="text"
+                value={name}
+                error={!!errors.name}
+                onChangeText={(text) => {
+                  setName(text);
+                  if (errors.name) setErrors({ ...errors, name: '' });
+                }}
+              />
+              {errors.name && <Text style={styles.error}>{errors.name}</Text>}
+
               <Input
                 label="NIK"
                 placeholder="NIK"
@@ -214,13 +253,13 @@ export default function RegisterScreen({ navigation }: Props) {
                 </View>
               ) : null}
 
-              <View style={styles.dividerContainer}>
+              {/* <View style={styles.dividerContainer}>
                 <View style={styles.line} />
                 <Text style={styles.dividerText}>Atau</Text>
                 <View style={styles.line} />
               </View>
 
-              <GoogleButton onPress={() => {}} />
+              <GoogleButton onPress={() => {}} /> */}
             </View>
           </ScrollView>
         </View>

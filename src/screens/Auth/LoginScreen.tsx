@@ -2,25 +2,31 @@ import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity,
   StyleSheet, KeyboardAvoidingView,
-  Platform, Alert, Image,
+  Platform, Image,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useAuth } from '../context/AuthContext';
-import { AuthStackParams } from '../navigation/AuthStack';
-import { Images } from '../../assets/assets';
+// import { useAuth } from '../context/AuthContext';
+import { AuthStackParams } from '../../navigation/AuthStack';
+import { Images } from '../../../assets/assets';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Input from '../components/Input';
-import Button from '../components/PrimaryButton';
-import GoogleButton from '../components/GoogleButton';
+import Input from '../../components/Input';
+import Button from '../../components/PrimaryButton';
+import GoogleButton from '../../components/GoogleButton';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { loginMember } from '../../api/auth';
+import { getFcmToken } from '../../utils/fcm';
 
 type Props = NativeStackScreenProps<AuthStackParams, 'Login'>;
 
 export default function LoginScreen({ navigation }: Props) {
-  const { login } = useAuth();
+  // const { login } = useAuth();
 
+  const [apiMessage, setApiMessage] = useState('');
+  const [isError, setIsError] = useState(false);
   const [nik, setNik] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  
 
   const [errors, setErrors] = useState({
     nik: '',
@@ -28,6 +34,9 @@ export default function LoginScreen({ navigation }: Props) {
   });
 
   const handleLogin = async () => {
+    setApiMessage('');
+    const fcmToken = await getFcmToken();
+
     let valid = true;
     const newErrors = { nik: '', password: '' };
 
@@ -46,14 +55,45 @@ export default function LoginScreen({ navigation }: Props) {
     if (!valid) return;
 
     setLoading(true);
-    try {
-      await new Promise(r => setTimeout(r, 1000));
-      await login('mock-token-123', { id: '1', name: 'John', nik });
-    } catch (e) {
-      Alert.alert('Login failed', 'Check your credentials');
-    } finally {
-      setLoading(false);
+
+    const res = await loginMember({
+      nik,
+      password,
+      fcm_token: fcmToken,
+    });
+
+    setLoading(false);
+
+    if (!res.success) {
+      setIsError(true);
+      setApiMessage(res.message);
+      return;
     }
+
+    const email =
+      res.data?.data?.email ||
+      res.data?.email ||
+      '';
+
+    const otpToken =
+      res.data?.data?.otp_token ||
+      res.data?.otp_token ||
+      '';
+
+    await AsyncStorage.multiSet([
+      ['authtoken', otpToken],
+      ['authstatus', 'login'],
+    ]);
+
+    setIsError(false);
+    setApiMessage(res.message);
+
+    setTimeout(() => {
+      navigation.navigate('OtpVerification', {
+        email,
+        token: otpToken,
+      });
+    }, 800);
   };
 
   return (
@@ -114,17 +154,40 @@ export default function LoginScreen({ navigation }: Props) {
             title="Masuk"
             onPress={handleLogin}
             loading={loading}
+            disabled={!nik || !password}
           />
 
+          {apiMessage ? (
+            <View
+              style={{
+                marginTop: 12,
+                padding: 12,
+                borderRadius: 10,
+                backgroundColor: isError ? '#FEE2E2' : '#DCFCE7',
+                borderWidth: 1,
+                borderColor: isError ? '#EF4444' : '#16A34A',
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 12,
+                  color: isError ? '#DC2626' : '#15803D',
+                }}
+              >
+                {apiMessage}
+              </Text>
+            </View>
+          ) : null}
+
           {/* Divider */}
-          <View style={styles.dividerContainer}>
+          {/* <View style={styles.dividerContainer}>
             <View style={styles.line} />
             <Text style={styles.dividerText}>Atau</Text>
             <View style={styles.line} />
-          </View>
+          </View> */}
 
           {/* Google Login */}
-          <GoogleButton onPress={() => Alert.alert('Google Login')} />
+          {/* <GoogleButton onPress={() => Alert.alert('Google Login')} /> */}
 
         </KeyboardAvoidingView>
       </View>

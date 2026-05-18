@@ -1,6 +1,7 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+apply plugin: 'com.google.gms.google-services'
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -77,6 +78,16 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            def appName = "SatuIntegritas"
+            def versionName = variant.versionName
+            def buildType = variant.buildType.name
+
+            outputFileName = "${appName}-${buildType}-v${versionName}.apk"
+        }
+    }
+
     namespace "com.satuintegritas"
     defaultConfig {
         applicationId "com.satuintegritas"
@@ -91,6 +102,12 @@ android {
             storePassword 'android'
             keyAlias 'androiddebugkey'
             keyPassword 'android'
+        }
+        release {
+            storeFile file(MYAPP_UPLOAD_STORE_FILE)
+            storePassword MYAPP_UPLOAD_STORE_PASSWORD
+            keyAlias MYAPP_UPLOAD_KEY_ALIAS
+            keyPassword MYAPP_UPLOAD_KEY_PASSWORD
         }
     }
     buildTypes {

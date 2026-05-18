@@ -4,11 +4,11 @@ import {
   KeyboardAvoidingView, Platform, TouchableOpacity,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AuthStackParams } from '../navigation/AuthStack';
+import { AuthStackParams } from '../../navigation/AuthStack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import Input from '../components/Input';
-import Button from '../components/PrimaryButton';
+import Input from '../../components/Input';
+import Button from '../../components/PrimaryButton';
 
 type Props = NativeStackScreenProps<AuthStackParams, 'ForgotPassword'>;
 

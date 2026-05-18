@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { logoutMember } from '../api/auth';
 
 type User = { id: string; name: string;  nik: string };
 
@@ -47,14 +48,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(newUser);
   };
 
-  const logout = async () => {
-    await Promise.all([
-      AsyncStorage.removeItem('token'),
-      AsyncStorage.removeItem('user'),
-    ]);
-    setToken(null);
-    setUser(null);
-  };
+
+const logout = async () => {
+  try {
+    await logoutMember();
+  } catch (e) {
+    console.log('Logout API failed, tetap lanjut clear local');
+    console.log(e);
+  }
+
+  await Promise.all([
+    AsyncStorage.removeItem('token'),
+    AsyncStorage.removeItem('user'),
+  ]);
+
+  setToken(null);
+  setUser(null);
+};
 
   return (
     <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>

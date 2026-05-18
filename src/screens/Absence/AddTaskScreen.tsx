@@ -3,9 +3,10 @@ import { AppStackParams } from "../../navigation/AppStack";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
 import { useCallback, useState } from "react";
-import axios from "axios";
 import LinearGradient from "react-native-linear-gradient";
 import { useFocusEffect } from "@react-navigation/native";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import client from '../../api/client';
 
 
 type Props = NativeStackScreenProps<AppStackParams, 'AddTask'>;
@@ -81,12 +82,14 @@ export default function AddTaskScreen({ route, navigation }: Props) {
 
     const getTaksCategory = async () => {
         try {
-            const response = await axios.get(
-                'https://staging-satuintegritas.codingcollective.com/api/member/category-tasks',
+        const token = await AsyncStorage.getItem('token');
+
+            const response = await client.get(
+                '/member/category-tasks',
                 {
                     headers: {
-                        'Authorization': 'Bearer 99|F67d6X8J6RpQRP9vZjpF6x0v90mP4xvZdfjBkbq12097bda7',
-                        'Accept': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                    Accept: 'application/json',
                     },
                 }
             );
@@ -117,14 +120,16 @@ export default function AddTaskScreen({ route, navigation }: Props) {
             };
 
             console.log('Sending Payload:', JSON.stringify(payload, null, 2));
-            const response = await axios.post(
-                'https://staging-satuintegritas.codingcollective.com/api/member/attendance/' + data.id + '/tasks',
+
+            const token = await AsyncStorage.getItem('token');
+
+            const response = await client.post(
+                '/member/attendance/' + data.id + '/tasks',
                 payload,
                 {
                     headers: {
-                        'Authorization': 'Bearer 99|F67d6X8J6RpQRP9vZjpF6x0v90mP4xvZdfjBkbq12097bda7',
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                    Accept: 'application/json',
                     },
                 }
             );
