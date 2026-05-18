@@ -10,6 +10,7 @@ import axios from "axios";
 import { formatDate, formatTime } from "../../utils/dateFormatter";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
+import Ionicons from "@react-native-vector-icons/ionicons";
 
 type Props = NativeStackScreenProps<AppStackParams, 'AbsenceHistory'>;
 
@@ -47,8 +48,8 @@ export default function AbsenceHistoryScreen({ navigation }: Props) {
         try {
             const token = await AsyncStorage.getItem('token');
 
-                const response = await client.get(
-                    '/member/attendance',
+            const response = await client.get(
+                '/member/attendance',
                 {
                     params: {
                         month: String(month).padStart(2, '0') + '-' + year
@@ -58,7 +59,7 @@ export default function AbsenceHistoryScreen({ navigation }: Props) {
                         'Accept': 'application/json',
                     },
                 }
-                );
+            );
 
             const data = response.data.data
             setTotalIzin(data.total_izin)
@@ -80,6 +81,31 @@ export default function AbsenceHistoryScreen({ navigation }: Props) {
 
     return (
         <SafeAreaView style={styles.container}>
+            <View style={{
+                flexDirection: 'row',
+                paddingVertical: 30,
+                alignItems: 'center',
+                position: 'relative',
+                width: '100%'
+            }}>
+                <TouchableOpacity
+                    onPress={() => navigation.goBack()}
+                    style={{ zIndex: 1 }} >
+                    <Ionicons name="arrow-back" size={22} color="#199E76" />
+                </TouchableOpacity>
+
+                <View style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                }}>
+                    <Text style={{ fontSize: 18, color: '#199E76', fontWeight: '600' }}>
+                        Riwayat Absensi
+                    </Text>
+                </View>
+            </View>
             <TouchableOpacity
                 style={styles.inputBox}
                 activeOpacity={0.7}
