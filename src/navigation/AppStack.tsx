@@ -96,6 +96,7 @@ export default function AppStack({
     'Biometric',
     'HelpCenter',
     'About',
+    'ConfirmAbsence'
   ];
 
   const isBottomNavVisible =

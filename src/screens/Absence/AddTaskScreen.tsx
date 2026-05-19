@@ -2,7 +2,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AppStackParams } from "../../navigation/AppStack";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import LinearGradient from "react-native-linear-gradient";
 import { useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -15,6 +15,7 @@ type Props = NativeStackScreenProps<AppStackParams, 'AddTask'>;
 export default function AddTaskScreen({ route, navigation }: Props) {
     const { data } = route.params
     const [isFetch, setIsFetch] = useState(false)
+    const [errorMessage, setErrorMessage] = useState<any>(null)
     const [tasksCategory, setTaskCategory] = useState<any[]>([])
     const [forms, setForms] = useState([
         { id: Date.now().toString(), judul: '', deskripsi: '', kategori: '', kategoriId: '', isOpen: false, isSaved: false }
@@ -116,6 +117,13 @@ export default function AddTaskScreen({ route, navigation }: Props) {
     }
 
     const submitTasks = async () => {
+        const emptyForm = forms.some(
+            (form) => !form.judul.trim() || !form.deskripsi.trim() || !form.kategoriId
+        )
+        if (emptyForm) {
+            setErrorMessage('Harap isi semua data dengan lengkap.');
+            return;
+        }
         setIsFetch(true)
         try {
             const payload = {
@@ -127,10 +135,11 @@ export default function AddTaskScreen({ route, navigation }: Props) {
                 }))
             };
 
-            console.log('Sending Payload:', JSON.stringify(payload, null, 2));
+            if (__DEV__) {
+                console.log('Sending Payload:', JSON.stringify(payload, null, 2));
+            }
 
             const token = await AsyncStorage.getItem('token');
-
             const response = await client.post(
                 '/member/attendance/' + data.id + '/tasks',
                 payload,
@@ -148,6 +157,7 @@ export default function AddTaskScreen({ route, navigation }: Props) {
         } catch (error: any) {
             if (error.response) {
                 console.error('Server Error:', error.response.data);
+                setErrorMessage(error?.response?.data?.message)
             } else {
                 console.error('Network/Request Error:', error.message);
             }
@@ -155,6 +165,14 @@ export default function AddTaskScreen({ route, navigation }: Props) {
             setIsFetch(false)
         }
     };
+
+    useEffect(() => {
+        if (!errorMessage) return
+        const timeout = setTimeout(() => {
+            setErrorMessage(null)
+        }, 3000)
+        return () => clearTimeout(timeout)
+    }, [errorMessage])
 
     return (
         <SafeAreaView style={styles.container}>
@@ -245,6 +263,7 @@ export default function AddTaskScreen({ route, navigation }: Props) {
                                 value={form.judul}
                                 onChangeText={(text) => handleInputChange(form.id, 'judul', text)}
                                 editable={!form.isSaved}
+                                maxLength={100}
                             />
 
                             <Text style={{ fontSize: 12, color: '#6C7278', fontWeight: '500', marginBottom: 10 }}>Deskripsi</Text>
@@ -256,7 +275,8 @@ export default function AddTaskScreen({ route, navigation }: Props) {
                                 onChangeText={(text) => handleInputChange(form.id, 'deskripsi', text)}
                                 editable={!form.isSaved}
                                 multiline={true}
-                                numberOfLines={4} />
+                                numberOfLines={4}
+                                maxLength={500} />
 
                             {forms.length > 1 && (
                                 <TouchableOpacity
@@ -306,6 +326,13 @@ export default function AddTaskScreen({ route, navigation }: Props) {
                         }
                     </LinearGradient>
                 </TouchableOpacity>
+                {errorMessage &&
+                    <View style={{ backgroundColor: '#E03736', borderRadius: 8, position: 'absolute', bottom: 24, paddingVertical: 15, width: '100%' }}>
+                        <Text style={{ fontSize: 14, fontWeight: '500', color: '#FFFFFF', textAlign: 'center' }}>
+                            {errorMessage}
+                        </Text>
+                    </View>
+                }
             </KeyboardAvoidingView>
         </SafeAreaView>
     )
