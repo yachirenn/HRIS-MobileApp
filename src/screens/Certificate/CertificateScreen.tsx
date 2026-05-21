@@ -1,140 +1,222 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
+  Image,
   TextInput,
+  FlatList,
+  ActivityIndicator,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Ionicons from '@react-native-vector-icons/ionicons';
 import LinearGradient from 'react-native-linear-gradient';
+
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import ComingSoon from '../../components/ComingSoon';
+import CertificateModal from '../../components/CertificateModal';
+
+import { getCertificates } from '../../api/certificate';
 
 export default function CertificateScreen() {
-  const [activeTab, setActiveTab] = useState<'cert' | 'history'>('cert');
+  const [activeTab, setActiveTab] =
+    useState<'cert' | 'history'>('cert');
 
-  const release = false;
+  const [search, setSearch] =
+    useState('');
 
-  return (
-    <SafeAreaView style={styles.container}>
-      
-      {/* TAB */}
-      <View style={styles.tabContainer}>
-        <TabItem
-          label="Sertifikat"
-          active={activeTab === 'cert'}
-          onPress={() => setActiveTab('cert')}
+  const [loading, setLoading] =
+    useState(false);
+
+  const [selected, setSelected] =
+    useState<any>(null);
+
+  const [certificates, setCertificates] =
+    useState<any[]>([]);
+
+  useEffect(() => {
+    fetchCertificates();
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchCertificates();
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const fetchCertificates = async () => {
+    try {
+      setLoading(true);
+
+      const response =
+        await getCertificates({
+          search,
+        });
+
+      if (response.success) {
+        setCertificates(
+          response.data.data.data || [],
+        );
+        console.log(
+          'CERTIFICATE DATA:',
+          response.data.data.data,
+        );
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatDate = (date: string) => {
+    if (!date) return '-';
+
+    return new Date(date).toLocaleDateString(
+      'id-ID',
+      {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      },
+    );
+  };
+
+  const renderCard = ({
+    item,
+  }: any) => (
+    <TouchableOpacity
+      style={styles.card}
+      onPress={() =>
+        setSelected(item)
+      }
+    >
+      <Text
+        style={styles.cardTitle}
+        numberOfLines={1}
+      >
+        {item.name || 'Sertifikat'}
+      </Text>
+
+      <Text style={styles.cardDate}>
+        {formatDate(item.period_start)}
+        {' - '}
+        {formatDate(item.period_end)}
+      </Text>
+
+      {item.url_preview ? (
+        <Image
+          source={{
+            uri: item.url_preview,
+          }}
+          style={styles.imagePreview}
         />
-        <TabItem
-          label="Riwayat Kepatuhan"
-          active={activeTab === 'history'}
-          onPress={() => setActiveTab('history')}
+      ) : (
+      <View style={styles.preview}>
+        <Ionicons
+          name="document-outline"
+          size={45}
+          color="#CCC"
         />
       </View>
+      )}
+    </TouchableOpacity>
+  );
+
+  return (
+    <SafeAreaView
+      style={styles.container}
+    >
+        <View style={styles.tabContainer}>
+            <TabItem
+                label="Sertifikat"
+                active={activeTab === 'cert'}
+                onPress={() => setActiveTab('cert')}
+            />
+
+            <TabItem
+                label="Riwayat Kepatuhan"
+                active={activeTab === 'history'}
+                onPress={() => setActiveTab('history')}
+            />
+        </View>
 
       {activeTab === 'cert' ? (
-        <View style={{ flex: 1 }}>
-          
-          {/* SEARCH */}
-          <View style={styles.searchContainer}>
-            <Ionicons name="search-outline" size={18} color="#999" />
-            <TextInput
-              placeholder="Cari sertifikat..."
-              placeholderTextColor="#999"
-              style={styles.searchInput}
-            />
-          </View>
-
-          {/* TITLE */}
-          <Text style={styles.sectionTitle}>Daftar Sertifikat</Text>
-
-          {/* EMPTY */}
-          <View style={styles.empty}>
-            <Ionicons name="file-tray-outline" size={60} color="#999" />
-            <Text style={styles.emptyText}>
-              Belum ada daftar sertifikat.
-            </Text>
-          </View>
-
-          {/* FAB */}
-          {/* <TouchableOpacity activeOpacity={0.8}>
-            <LinearGradient
-              colors={['#199E76', '#AED63B']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.fab}
-            >
-              <Ionicons name="add" size={26} color="#fff" />
-            </LinearGradient>
-          </TouchableOpacity> */}
-        </View>
-      ) : (
-        !release ? (
-          <ComingSoon />
-        )
-          : (
-            <View style={{ flex: 1 }}>
-          
-          {/* SCORE CARD */}
-          <LinearGradient
-            colors={['#199E76', '#AED63B']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.scoreCard}
+        <>
+          <View
+            style={
+              styles.searchContainer
+            }
           >
-            <Text style={styles.scoreTitle}>Skor Kepatuhan</Text>
-            <Text style={styles.scoreDate}>
-              1 Januari - 6 Januari 2025
-            </Text>
+            <Ionicons
+              name="search-outline"
+              size={18}
+              color="#999"
+            />
 
-            <View style={styles.progressBar}>
-              <View style={styles.progressFill} />
-            </View>
-
-            <View style={styles.scoreBadge}>
-              <Text style={styles.scoreText}>97</Text>
-            </View>
-          </LinearGradient>
-
-          {/* SEARCH */}
-          <View style={styles.searchContainer}>
-            <Ionicons name="search-outline" size={18} color="#999" />
             <TextInput
-              placeholder="Cari riwayat skor..."
+              value={search}
+              onChangeText={
+                setSearch
+              }
               placeholderTextColor="#999"
-              style={styles.searchInput}
+              placeholder="Cari sertifikat..."
+              style={
+                styles.searchInput
+              }
             />
           </View>
 
-          {/* FILTER */}
-          <View style={styles.filterRow}>
-            <Chip label="Pilih Tahun" icon="calendar-outline" />
-            <Chip label="Pilih Tanggal" icon="calendar-outline" />
-          </View>
-
-          {/* TITLE */}
-          <Text style={styles.sectionTitle}>Daftar Riwayat Skor</Text>
-
-          {/* EMPTY */}
-          <View style={styles.empty}>
-            <Ionicons name="file-tray-outline" size={60} color="#999" />
-            <Text style={styles.emptyText}>
-              Belum ada riwayat skor.
-            </Text>
-          </View>
-        </View>
-        )
+          {loading ? (
+            <ActivityIndicator
+              size="large"
+              color="#199E76"
+            />
+          ) : (
+            <FlatList
+              data={
+                certificates
+              }
+              renderItem={
+                renderCard
+              }
+              keyExtractor={(
+                item,
+              ) => item.id}
+              numColumns={2}
+              columnWrapperStyle={{
+                justifyContent:
+                  'space-between',
+              }}
+            />
+          )}
+        </>
+      ) : (
+        <ComingSoon />
       )}
+
+      <CertificateModal
+        visible={!!selected}
+        data={selected}
+        onClose={() =>
+          setSelected(null)
+        }
+      />
     </SafeAreaView>
   );
 }
-
 function TabItem({
   label,
   active,
   onPress,
-}: any) {
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+}) {
   if (active) {
     return (
       <TouchableOpacity style={{ flex: 1 }} onPress={onPress}>
@@ -143,9 +225,13 @@ function TabItem({
             'rgba(25,158,118,0)',
             'rgba(25,158,118,0.1)',
           ]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
           style={styles.activeTabContainer}
         >
           <Text style={styles.activeTabText}>{label}</Text>
+
+          {/* underline */}
           <View style={styles.activeLine} />
         </LinearGradient>
       </TouchableOpacity>
@@ -159,171 +245,99 @@ function TabItem({
   );
 }
 
-function Chip({ label, icon }: any) {
-  return (
-    <View style={styles.chip}>
-      <Ionicons name={icon} size={14} color="#666" />
-      <Text style={styles.chipText}>{label}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFF',
-    paddingHorizontal: 32,
-    paddingTop: 24,
+    padding: 20,
   },
 
   tabContainer: {
     flexDirection: 'row',
-    marginBottom: 32,
+    marginBottom: 20,
   },
 
-  tabItem: {
+  tab: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 12,
-  },
-
-  activeTabContainer: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-
-  activeTabText: {
-    color: '#199E76',
-    fontWeight: '600',
-  },
-
-  inactiveTabText: {
-    color: '#888',
-  },
-
-  activeLine: {
-    position: 'absolute',
-    bottom: 0,
-    height: 2,
-    width: '100%',
-    backgroundColor: '#199E76',
   },
 
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#6C7278',
-    marginBottom: 12,
+    borderColor: '#EEE',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    marginBottom: 20,
   },
 
   searchInput: {
     flex: 1,
-    marginLeft: 8,
-    paddingVertical: 10,
-    fontSize: 14,
+    height: 45,
+    marginLeft: 10,
   },
 
-  sectionTitle: {
-    marginTop: 12,
-    marginBottom: 8,
-    color: '#6C7278',
-    fontWeight: '600',
-  },
-
-  empty: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  emptyText: {
-    marginTop: 10,
-    color: '#888',
-  },
-
-  fab: {
-    position: 'absolute',
-    right: 0,
-    bottom: 35,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 4,
-  },
-
-  scoreCard: {
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-  },
-
-  scoreTitle: {
-    color: '#fff',
-    fontWeight: '600',
-  },
-
-  scoreDate: {
-    color: '#fff',
-    fontSize: 12,
-    marginTop: 4,
-  },
-
-  progressBar: {
-    height: 6,
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    borderRadius: 10,
-    marginTop: 12,
-  },
-
-  progressFill: {
-    width: '90%',
-    height: 6,
-    backgroundColor: '#fff',
-    borderRadius: 10,
-  },
-
-  scoreBadge: {
-    position: 'absolute',
-    right: 16,
-    bottom: 16,
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-
-  scoreText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#199E76',
-  },
-
-  filterRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 12,
-  },
-
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
+  card: {
+    width: '48%',
     borderWidth: 1,
-    borderColor: '#6C7278',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 10,
+    borderColor: '#EEE',
+    borderRadius: 14,
+    padding: 10,
+    marginBottom: 15,
   },
 
-  chipText: {
-    fontSize: 12,
-    color: '#666',
+  cardTitle: {
+    fontWeight: '700',
+    color: '#454652',
   },
+
+  cardDate: {
+    fontSize: 11,
+    color: '#999',
+    marginTop: 5,
+    marginBottom: 10,
+  },
+
+  imagePreview: {
+    height: 120,
+    borderRadius: 10,
+    width: '100%',
+  },
+
+  preview: {
+    height: 120,
+    backgroundColor: '#F5F5F5',
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+    tabItem: {
+      flex: 1,
+      alignItems: 'center',
+      paddingVertical: 12,
+    },
+  
+    activeTabContainer: {
+      flex: 1,
+      alignItems: 'center',
+      paddingVertical: 12,
+    },
+  
+    activeTabText: {
+      color: '#199E76',
+      fontWeight: '600',
+    },
+  
+    inactiveTabText: {
+      color: '#888',
+    },
+  
+    activeLine: {
+      position: 'absolute',
+      bottom: 0,
+      height: 2,
+      width: '100%',
+      backgroundColor: '#199E76',
+    },
 });
