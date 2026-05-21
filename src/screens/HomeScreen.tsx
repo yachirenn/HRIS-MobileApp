@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 
 import {
   View,
@@ -8,7 +8,7 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
-
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import LinearGradient from 'react-native-linear-gradient';
@@ -96,6 +96,10 @@ export default function HomeScreen() {
             }
           ),
 
+          location: item.location || '-',
+
+          category: item.category?.name || '-',
+
           date: new Date().getDate().toString(),
 
           color: getTaskColor(item.status),
@@ -116,9 +120,11 @@ export default function HomeScreen() {
     }
   };
 
-  useEffect(() => {
+useFocusEffect(
+  useCallback(() => {
     fetchHome();
-  }, []);
+  }, [])
+);
 
   if (loading) {
     return (
@@ -178,7 +184,7 @@ export default function HomeScreen() {
             ,
           </Text>
 
-          <Text style={styles.name}>
+          <Text style={styles.name} numberOfLines={1}>
             {homeData?.user?.name || '-'}
           </Text>
         </View>
@@ -284,7 +290,9 @@ export default function HomeScreen() {
           Tugas Hari Ini
         </Text>
 
-        <TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('Absence' as never)}
+        >
           <Text style={styles.viewAll}>
             Lihat Semua
           </Text>
@@ -326,23 +334,25 @@ export default function HomeScreen() {
                 style={{
                   flex: 1,
                   marginLeft: 12,
+                  alignItems: 'center',
+                  flexDirection: 'row',
+                  gap: 16,
+
                 }}
               >
                 <Text style={styles.taskTitle}>
                   {item.title}
                 </Text>
+                  <Text style={styles.taskTime}>
+                    {item.category}
+                  </Text>
               </View>
 
               <View
-                style={{
-                  alignItems: 'flex-end',
-                }}
               >
-                <Text style={styles.taskTime}>
-                  {item.time}
-                </Text>
 
                 <TouchableOpacity
+                  onPress={() => console.log(item)}
                 >
                   <Ionicons
                     name={
@@ -357,7 +367,6 @@ export default function HomeScreen() {
                         : '#D9D9D9'
                     }
                     style={{
-                      marginTop: 8,
                     }}
                   />
                 </TouchableOpacity>
@@ -463,9 +472,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     color: '#111',
-    marginTop: 8,
-
-    lineHeight: 17,
+    maxWidth: 200,
   },
 
   date: {
