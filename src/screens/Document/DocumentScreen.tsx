@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFF',
-    paddingHorizontal: 32,
+    paddingHorizontal: 20,
     paddingTop: 24,
   },
 

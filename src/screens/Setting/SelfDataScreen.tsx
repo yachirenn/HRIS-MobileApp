@@ -168,11 +168,14 @@ const handleSave = async () => {
             />
 
             <Input
-            label="Nomor HP"
-            placeholder="Nomor HP"
-            value={phone}
-            type="number"
-            onChangeText={setPhone}
+              label="Nomor HP"
+              placeholder="Nomor HP"
+              value={phone}
+              type="number"
+              onChangeText={(text) => {
+                const numericOnly = text.replace(/[^0-9]/g, '');
+                setPhone(numericOnly);
+              }}
             />
 
         </View>

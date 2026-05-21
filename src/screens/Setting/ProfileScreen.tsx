@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import { getProfile } from '../../api/profile';
 import {
   View,
@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
@@ -43,9 +44,10 @@ const handleLogout = () => {
   setShowLogout(true);
 };
 
-useEffect(() => {
-  const fetchProfile = async () => {
-    const res = await getProfile();
+useFocusEffect(
+  useCallback(() => {
+    const fetchProfile = async () => {
+      const res = await getProfile();
 
     if (res.success) {
       setProfile(res.data.data);
@@ -55,7 +57,8 @@ useEffect(() => {
   };
 
   fetchProfile();
-}, []);
+  }, [])
+);
 
   const menuSections: MenuSection[] = [
     {
@@ -124,7 +127,7 @@ useEffect(() => {
 
           <View style={{ marginLeft: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={styles.name}>
+              <Text style={styles.name} numberOfLines={1}>
                 {profile?.personal?.name || '...'}
               </Text>
 
@@ -230,6 +233,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 20,
     fontWeight: '600',
+    maxWidth: 200,  
   },
 
   nik: {
