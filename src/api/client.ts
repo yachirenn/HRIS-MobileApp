@@ -1,6 +1,19 @@
 import axios from 'axios';
+import { NativeModules } from 'react-native';
 
-export const BASE_URL = 'https://staging-satuintegritas.codingcollective.com/api';
+export let BASE_URL = 'https://staging-satuintegritas.codingcollective.com/api';
+let ENV = '';
+
+console.log('AppConfig', NativeModules.AppConfig);
+// console.log('apiURL', NativeModules.AppConfig.apiUrl);
+
+if (NativeModules.AppConfig.apiUrl) {
+  BASE_URL = NativeModules.AppConfig.apiUrl;
+  ENV = NativeModules.AppConfig.flavor;
+}
+
+console.log('BASE_URL', BASE_URL);
+console.log('ENV', ENV);
 
 const client = axios.create({
   baseURL: BASE_URL,

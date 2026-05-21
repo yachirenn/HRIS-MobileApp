@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "404062123696",
+    "project_id": "satuintegritas-co2",
+    "storage_bucket": "satuintegritas-co2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:404062123696:android:05eaf8e1cf7fa6fd016d75",
+        "android_client_info": {
+          "package_name": "com.satuintegritas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqvj8m8t27Scvvpot6gIF9J-fh9mM4dK4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
