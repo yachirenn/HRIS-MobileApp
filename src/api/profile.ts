@@ -75,6 +75,9 @@ export const updateProfile = async ({
       };
     }
 
+    console.log('Profile: remove data from storage', data)
+    AsyncStorage.removeItem('profile')
+
     return {
       success: true,
       message:
@@ -94,6 +97,22 @@ export const updateProfile = async ({
 
 export const getProfile = async () => {
   try {
+    // try to get from storage
+    const data =
+      await AsyncStorage.getItem(
+        'profile'
+      );
+
+    console.log('Profile: get data from Storage', JSON.parse(data))
+
+    // return data from storage
+    if (data) {
+      return {
+        success: true,
+        data: JSON.parse(data),
+      };
+    }
+
     const token = await AsyncStorage.getItem('token');
 
     const res = await client.get('/member/profile', {
@@ -102,6 +121,14 @@ export const getProfile = async () => {
         Accept: 'application/json',
       },
     });
+
+    console.log('Profile: get data from API', res.data)
+
+    // save data from api to storage
+    await AsyncStorage.setItem(
+        'profile',
+        JSON.stringify(res.data)
+      );
 
     return {
       success: true,
@@ -152,6 +179,9 @@ export const updateEmployeeProfile = async ({
         },
       }
     );
+
+    console.log('Profile Employee: remove data from storage', res)
+    AsyncStorage.removeItem('profile')
 
     return {
       success: true,

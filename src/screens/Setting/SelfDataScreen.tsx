@@ -18,6 +18,8 @@ import Button from '../../components/PrimaryButton';
 import { getProfile, updateProfile } from '../../api/profile';
 import {Images} from '../../../assets/assets';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 export default function PersonalDataScreen() {
   const [loading, setLoading] = useState(false);

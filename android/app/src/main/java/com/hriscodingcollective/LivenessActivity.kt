@@ -1,4 +1,4 @@
-package com.satuintegritas
+package com.hriscodingcollective
 
 import android.Manifest
 import android.content.Intent
