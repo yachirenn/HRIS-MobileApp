@@ -1,4 +1,4 @@
-package com.satuintegritas
+package com.hriscodingcollective
 
 import android.view.View
 import com.facebook.react.ReactPackage

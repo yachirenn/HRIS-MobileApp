@@ -1,4 +1,4 @@
-package com.satuintegritas.config
+package com.hriscodingcollective.config
 
 import com.facebook.react.ReactPackage
 import com.facebook.react.bridge.NativeModule

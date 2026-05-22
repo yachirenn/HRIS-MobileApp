@@ -80,7 +80,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all {
-            def appName = "SatuIntegritas"
+            def appName = "HRISCodingCollective"
             def versionName = variant.versionName
             def buildType = variant.buildType.name
 
@@ -88,9 +88,9 @@ android {
         }
     }
 
-    namespace "com.satuintegritas"
+    namespace "com.hriscodingcollective"
     defaultConfig {
-        applicationId "com.satuintegritas"
+        applicationId "com.hriscodingcollective"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -106,9 +106,9 @@ android {
             applicationIdSuffix ".dev"
             versionNameSuffix "-dev"
 
-            resValue "string", "app_name", "SatuIntegritas DEV"
+            resValue "string", "app_name", "HRISCodingCollective DEV"
 
-            buildConfigField "String", "API_URL", "\"https://staging-satuintegritas.codingcollective.com/api\""
+            buildConfigField "String", "API_URL", "\"https://staging-hris.codingcollective.com/api\""
             buildConfigField "String", "APP_ENV", "\"dev\""
         }
 
@@ -118,7 +118,7 @@ android {
             applicationIdSuffix ".staging"
             versionNameSuffix "-staging"
 
-            resValue "string", "app_name", "SatuIntegritas STAGING"
+            resValue "string", "app_name", "HRISCodingCollective STAGING"
 
             buildConfigField "String", "API_URL", "\"https://staging-satuintegritas.codingcollective.com/api\""
             buildConfigField "String", "APP_ENV", "\"staging\""
@@ -127,9 +127,9 @@ android {
         prod {
             dimension "env"
 
-            resValue "string", "app_name", "SatuIntegritas"
+            resValue "string", "app_name", "HRISCodingCollective"
 
-            buildConfigField "String", "API_URL", "\"https://api.example.com\""
+            buildConfigField "String", "API_URL", "\"https://hris.codingcollective.com/api\""
             buildConfigField "String", "APP_ENV", "\"prod\""
         }
     }

@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "SatuIntegritas.app"
-               BlueprintName = "SatuIntegritas"
-               ReferencedContainer = "container:SatuIntegritas.xcodeproj">
+               BuildableName = "HRISCodingCollective.app"
+               BlueprintName = "HRISCodingCollective"
+               ReferencedContainer = "container:HRISCodingCollective.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "SatuIntegritasTests.xctest"
-               BlueprintName = "SatuIntegritasTests"
-               ReferencedContainer = "container:SatuIntegritas.xcodeproj">
+               BuildableName = "HRISCodingCollectiveTests.xctest"
+               BlueprintName = "HRISCodingCollectiveTests"
+               ReferencedContainer = "container:HRISCodingCollective.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "SatuIntegritas.app"
-            BlueprintName = "SatuIntegritas"
-            ReferencedContainer = "container:SatuIntegritas.xcodeproj">
+            BuildableName = "HRISCodingCollective.app"
+            BlueprintName = "HRISCodingCollective"
+            ReferencedContainer = "container:HRISCodingCollective.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "SatuIntegritas.app"
-            BlueprintName = "SatuIntegritas"
-            ReferencedContainer = "container:SatuIntegritas.xcodeproj">
+            BuildableName = "HRISCodingCollective.app"
+            BlueprintName = "HRISCodingCollective"
+            ReferencedContainer = "container:HRISCodingCollective.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

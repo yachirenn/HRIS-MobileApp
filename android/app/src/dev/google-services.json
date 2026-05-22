@@ -1,15 +1,15 @@
 {
   "project_info": {
     "project_number": "404062123696",
-    "project_id": "satuintegritas-co2",
-    "storage_bucket": "satuintegritas-co2.firebasestorage.app"
+    "project_id": "HRISCodingCollective-co2",
+    "storage_bucket": "HRISCodingCollective-co2.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
         "mobilesdk_app_id": "1:404062123696:android:05eaf8e1cf7fa6fd016d75",
         "android_client_info": {
-          "package_name": "com.satuintegritas.dev"
+          "package_name": "com.hriscodingcollective.dev"
         }
       },
       "oauth_client": [],

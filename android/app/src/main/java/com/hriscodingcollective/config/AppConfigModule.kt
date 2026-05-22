@@ -1,10 +1,10 @@
-package com.satuintegritas.config
+package com.hriscodingcollective.config
 
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
-import com.satuintegritas.BuildConfig
+import com.hriscodingcollective.BuildConfig
 
 class AppConfigModule(private val reactContext: ReactApplicationContext)
     : ReactContextBaseJavaModule(reactContext) {

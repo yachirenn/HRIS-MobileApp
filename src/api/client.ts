@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { NativeModules } from 'react-native';
 
-export let BASE_URL = 'https://staging-satuintegritas.codingcollective.com/api';
+export let BASE_URL = 'https://staging-HRISCodingCollective.codingcollective.com/api';
 let ENV = '';
 
 console.log('AppConfig', NativeModules.AppConfig);
